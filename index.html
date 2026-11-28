@@ -549,6 +549,39 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_
                 isDefault: true
             }
         ];
+const SUPABASE_BUCKET = "catalogimages";
+
+async function uploadCatalogImageToSupabase(fileInputId = "new-prod-file") {
+  const fileInput = document.getElementById(fileInputId);
+  const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+
+  if (!file) {
+    return null;
+  }
+
+  const fileExt = file.name.split(".").pop() || "jpg";
+  const fileName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${fileExt}`;
+  const filePath = `products/${fileName}`;
+
+  const { error: uploadError } = await supabaseClient.storage
+    .from(SUPABASE_BUCKET)
+    .upload(filePath, file, {
+      cacheControl: "3600",
+      upsert: false,
+      contentType: file.type || "image/jpeg"
+    });
+
+  if (uploadError) {
+    console.error("Supabase Upload Error:", uploadError);
+    throw new Error("Image upload failed: " + uploadError.message);
+  }
+
+  const { data } = supabaseClient.storage
+    .from(SUPABASE_BUCKET)
+    .getPublicUrl(filePath);
+
+  return data.publicUrl;
+}
 
         const CATEGORIES = ["All", "Interior", "Exterior", "Lighting", "Audio & Electronics"];
 
