@@ -1102,22 +1102,18 @@ async function uploadCatalogImageToSupabase(fileInputId = "new-prod-file") {
             btn.disabled = true;
             btn.textContent = "Uploading Photo & Saving...";
 
-            try {
-                let finalImageUrl = urlInput;
+              try {
+    let finalImageUrl = urlInput;
 
-                if (selectedFile) {
-                    const { blob, dataUrl } = await compressImageFile(selectedFile, 900, 0.82);
+    if (selectedFile) {
+      const uploadedUrl = await uploadCatalogImageToSupabase("new-prod-file");
+      if (uploadedUrl) {
+        finalImageUrl = uploadedUrl;
+      }
+    }
 
-                    if (isFirebaseConnected && storage && currentUser) {
-                        const filePath = `artifacts/${appId}/public/accessories/${Date.now()}_${selectedFile.name.replace(/[^a-zA-Z0-9.]/g, "_")}`;
-                        const fileRef = storageRef(storage, filePath);
-                        await uploadBytes(fileRef, blob);
-                        finalImageUrl = await getDownloadURL(fileRef);
-                    } else {
-                        // Fallback in-memory preview URL if Firebase config hasn't been added yet
-                        finalImageUrl = dataUrl;
-                    }
-                }
+
+            
 
                 const productPayload = {
                     name,
